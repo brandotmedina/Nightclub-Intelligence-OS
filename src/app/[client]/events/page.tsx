@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { getClientBySlug } from "@/lib/get-client";
 import EventCard from "@/components/EventCard";
-import { getLocalToday } from "@/lib/event-date";
+import { getCustomerDay } from "@/lib/event-date";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,7 @@ export default async function EventsPage({
   const client = await getClientBySlug(slug);
   if (!client) notFound();
 
-  const today = getLocalToday();
+  const today = getCustomerDay();
 
   const { data: events, error } = await supabaseAdmin
     .from("events")

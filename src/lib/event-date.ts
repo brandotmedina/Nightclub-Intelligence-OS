@@ -18,7 +18,21 @@ export function getClubDay(now: Date = new Date()): string {
   return getLocalToday(new Date(now.getTime() - 6 * 60 * 60 * 1000));
 }
 
-/** event_date is a DATE string 'YYYY-MM-DD'. */
+// TODO multi-tenant: move to clients.settings / per-event starts_at
+const CUSTOMER_CUTOFF_HOUR = 21; // 9 PM local
+
+/**
+ * Customer "day": rolls over at CUSTOMER_CUTOFF_HOUR local. Shifting forward
+ * (24 - cutoff) hours means at 9:00 PM local the customer day becomes tomorrow,
+ * so tonight's event stops being sold/listed at 9 PM.
+ */
+export function getCustomerDay(now: Date = new Date()): string {
+  return getLocalToday(
+    new Date(now.getTime() + (24 - CUSTOMER_CUTOFF_HOUR) * 60 * 60 * 1000)
+  );
+}
+
+/** Customer-facing. event_date is a DATE string 'YYYY-MM-DD'. */
 export function isPastEvent(eventDate: string, now: Date = new Date()): boolean {
-  return eventDate < getLocalToday(now);
+  return eventDate < getCustomerDay(now);
 }
