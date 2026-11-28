@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { getClubDay } from "@/lib/event-date";
 
 export const dynamic = "force-dynamic";
 
@@ -11,13 +12,13 @@ export async function POST(request: Request) {
   }
 
   const clientId = process.env.CLIENT_ID!;
-  const today = new Date().toISOString().split("T")[0]; // UTC date
+  const clubDay = getClubDay(); // club night, rolls over 6 AM Louisville
 
   const { data: events, error } = await supabaseAdmin
     .from("events")
     .select("id, name, event_date")
     .eq("client_id", clientId)
-    .gte("event_date", today)
+    .gte("event_date", clubDay)
     .order("event_date", { ascending: true });
 
   if (error) {
