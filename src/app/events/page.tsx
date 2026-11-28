@@ -1,10 +1,11 @@
 import { supabase } from "@/lib/supabase";
 import EventCard from "@/components/EventCard";
+import { getCustomerDay } from "@/lib/event-date";
 
 export const dynamic = "force-dynamic";
 
 export default async function EventsPage() {
-  const today = new Date().toISOString().split("T")[0];
+  const today = getCustomerDay();
   const clientId = process.env.CLIENT_ID;
 
   const { data: events, error } = await supabase

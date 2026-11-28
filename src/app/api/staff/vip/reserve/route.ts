@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import { isPastEvent } from "@/lib/event-date";
+import { getClubDay } from "@/lib/event-date";
 
 export const dynamic = "force-dynamic";
 
@@ -64,7 +64,7 @@ export async function POST(request: Request) {
   if (!booth) {
     return NextResponse.json({ error: "booth_not_found" }, { status: 404 });
   }
-  if (isPastEvent(event.event_date as string)) {
+  if ((event.event_date as string) < getClubDay()) {
     return NextResponse.json({ error: "event_ended" }, { status: 400 });
   }
 
