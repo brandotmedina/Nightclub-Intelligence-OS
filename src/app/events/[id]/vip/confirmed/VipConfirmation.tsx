@@ -3,10 +3,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { formatEventDate } from "@/lib/formatEvent";
+import { formatFee } from "@/lib/format-fee";
 
 type ConfirmationResponse = {
   ready: boolean;
-  reservation?: { id: string; status: string; fee: number; entries_included: number; booth_under_name?: string | null };
+  reservation?: { id: string; status: string; fee: number | null; entries_included: number; booth_under_name?: string | null };
   event?: { name: string; event_date: string; bottle_minimum: number };
   booth?: { label: string };
   customer?: { full_name: string; phone: string; email: string } | null;
@@ -146,7 +147,7 @@ export default function VipConfirmation({ sessionId, clientSlug }: { sessionId?:
             <div className="flex justify-between text-sm">
               <span className="text-text-dim">Reservation fee</span>
               <span className="text-text-muted">
-                ${reservation?.fee ?? 50}
+                {reservation?.fee != null ? formatFee(Number(reservation.fee)) : "—"}
               </span>
             </div>
           </div>

@@ -25,7 +25,7 @@ export default async function VipPage({
 
   const { data: event, error: eventErr } = await supabaseAdmin
     .from("events")
-    .select("id, name, event_date, vip_enabled, bottle_minimum")
+    .select("id, name, event_date, vip_enabled, bottle_minimum, vip_fee")
     .eq("client_id", clientId)
     .eq("id", eventId)
     .single();
@@ -101,6 +101,7 @@ export default async function VipPage({
           clientSlug={slug}
           inquiryPhone={inquiryPhone}
           bottleMinimum={(event as { bottle_minimum: number }).bottle_minimum ?? 1}
+          vipFee={event.vip_fee ?? 50}
         />
       </div>
     </main>

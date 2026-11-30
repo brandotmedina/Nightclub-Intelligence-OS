@@ -23,7 +23,7 @@ export default async function EventDetailPage({
 
   const { data: event, error } = await supabaseAdmin
     .from("events")
-    .select("id, name, event_date, price, flyer_url, dj_lineup, genre, vip_enabled, bottle_minimum, tickets_enabled, external_ticket_url")
+    .select("id, name, event_date, price, flyer_url, dj_lineup, genre, vip_enabled, bottle_minimum, vip_fee, tickets_enabled, external_ticket_url")
     .eq("client_id", client.id)
     .eq("id", id)
     .single();
@@ -114,6 +114,7 @@ export default async function EventDetailPage({
               vipEnabled={event.vip_enabled}
               hostedUrl={hostedUrl}
               bottleMinimum={event.bottle_minimum ?? 1}
+              vipFee={event.vip_fee ?? 50}
             />
           ) : event.vip_enabled ? (
             <EventCTAs
@@ -122,6 +123,7 @@ export default async function EventDetailPage({
               isFree={isFree}
               clientSlug={slug}
               bottleMinimum={(event as { bottle_minimum: number }).bottle_minimum ?? 1}
+              vipFee={event.vip_fee ?? 50}
             />
           ) : (
             <div id="tickets" className="bg-surface border border-border rounded-2xl p-6">

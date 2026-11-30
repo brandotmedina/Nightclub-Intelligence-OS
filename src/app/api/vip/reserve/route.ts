@@ -6,7 +6,6 @@ import { isPastEvent } from "@/lib/event-date";
 export const dynamic = "force-dynamic";
 
 const HOLD_MINUTES = 10;
-const BOOTH_FEE = 50;
 
 export async function POST(request: Request) {
   const { eventId, boothId, name, phone, email, bottleAck, boothUnderName, clientSlug } =
@@ -32,7 +31,7 @@ export async function POST(request: Request) {
   // Gate: reject if VIP is not enabled for this event
   const { data: eventCheck } = await supabaseAdmin
     .from("events")
-    .select("vip_enabled, event_date")
+    .select("vip_enabled, event_date, vip_fee")
     .eq("id", eventId)
     .eq("client_id", clientId)
     .single();
@@ -55,6 +54,13 @@ export async function POST(request: Request) {
 
   if (!boothCheck || boothCheck.booking_mode !== "online") {
     return NextResponse.json({ error: "booth_not_bookable" }, { status: 403 });
+  }
+
+  // Snapshot the event's VIP fee onto the reservation
+  const vipFee = Number(eventCheck.vip_fee);
+  if (!Number.isFinite(vipFee) || vipFee <= 0) {
+    console.error("Invalid vip_fee for event", eventId, eventCheck.vip_fee);
+    return NextResponse.json({ error: "invalid_vip_fee" }, { status: 500 });
   }
 
   // b. Find-or-create customer by phone
@@ -107,7 +113,7 @@ export async function POST(request: Request) {
       event_id: eventId,
       booth_id: boothId,
       customer_id: customerId,
-      fee: BOOTH_FEE,
+      fee: vipFee,
       entries_included: 8,
       bottle_min_ack: true,
       booth_under_name: boothUnderName || null,

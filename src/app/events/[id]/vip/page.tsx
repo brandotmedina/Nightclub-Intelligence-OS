@@ -32,7 +32,7 @@ export default async function VipPage({
   // 1. Load event — includes vip_enabled to gate access
   const { data: event, error: eventErr } = await supabase
     .from("events")
-    .select("id, name, event_date, vip_enabled")
+    .select("id, name, event_date, vip_enabled, vip_fee")
     .eq("client_id", clientId)
     .eq("id", eventId)
     .single();
@@ -114,6 +114,7 @@ export default async function VipPage({
           booths={(booths ?? []) as Booth[]}
           takenBoothIds={takenBoothIds}
           eventId={eventId}
+          vipFee={event.vip_fee ?? 50}
         />
       </div>
     </main>

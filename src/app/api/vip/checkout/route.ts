@@ -6,12 +6,6 @@ import { isPastEvent } from "@/lib/event-date";
 
 export const dynamic = "force-dynamic";
 
-// Integer-cents math — club nets $50 after Stripe fees (no tax on VIP)
-// base=5000, total=ceil((5000+30)/(1-0.029))=5181, fee=181
-const BASE_CENTS = 5000;
-const TOTAL_CENTS = 5181;
-const FEE_CENTS = 181; // TOTAL_CENTS - BASE_CENTS
-
 export async function POST(request: Request) {
   const { reservationId, clientSlug } = await request.json();
   const origin =
@@ -32,7 +26,7 @@ export async function POST(request: Request) {
   const { data: reservation, error: resErr } = await supabaseAdmin
     .from("reservations")
     .select(
-      "id, event_id, booth_id, customer_id, status, hold_expires_at"
+      "id, event_id, booth_id, customer_id, status, hold_expires_at, fee"
     )
     .eq("id", reservationId)
     .eq("client_id", clientId)
@@ -81,6 +75,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "booth_not_bookable" }, { status: 403 });
   }
 
+  // Integer-cents math on the fee snapshotted at reserve time (no tax on VIP).
+  // Processing fee grossed up so the club nets the base after Stripe's 2.9% + 30¢.
+  const baseCents = Math.round(Number(reservation.fee) * 100);
+  if (!Number.isInteger(baseCents) || baseCents <= 0) {
+    console.error("Invalid reservation fee", reservationId, reservation.fee);
+    return NextResponse.json({ error: "invalid_fee" }, { status: 500 });
+  }
+  const totalCents = Math.ceil((baseCents + 30) / (1 - 0.029));
+  const feeCents = totalCents - baseCents;
+
   const eventName = event.name ?? "Event";
   const boothLabel = booth.label ?? "Booth";
 
@@ -90,7 +94,7 @@ export async function POST(request: Request) {
       {
         price_data: {
           currency: "usd",
-          unit_amount: BASE_CENTS,
+          unit_amount: baseCents,
           product_data: {
             name: `VIP Booth Reservation — ${eventName}, ${boothLabel}`,
           },
@@ -100,7 +104,7 @@ export async function POST(request: Request) {
       {
         price_data: {
           currency: "usd",
-          unit_amount: FEE_CENTS,
+          unit_amount: feeCents,
           product_data: { name: "Processing Fee" },
         },
         quantity: 1,
