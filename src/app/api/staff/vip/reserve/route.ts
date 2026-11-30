@@ -46,7 +46,7 @@ export async function POST(request: Request) {
   const [{ data: event }, { data: booth }] = await Promise.all([
     supabaseAdmin
       .from("events")
-      .select("id, event_date")
+      .select("id, event_date, vip_fee")
       .eq("id", eventId)
       .eq("client_id", clientId)
       .maybeSingle(),
@@ -134,7 +134,7 @@ export async function POST(request: Request) {
       source: reserveType,
       booth_under_name: under || name,
       hold_expires_at: null,
-      ...(reserveType === "comp" ? { fee: 0 } : {}),
+      fee: reserveType === "comp" ? 0 : Number(event.vip_fee),
     })
     .select("id")
     .single();

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import FloorMap from "./FloorMap";
+import { formatFee } from "@/lib/format-fee";
 import { midnightClubLayout } from "./venues/midnight-club-layout";
 
 type Area = {
@@ -26,7 +27,6 @@ type Phase =
   | { kind: "expired" };
 
 // Schema defaults
-const BOOTH_FEE = 50;
 const ENTRIES_INCLUDED = 8;
 
 function formatCountdown(ms: number): string {
@@ -71,6 +71,7 @@ export default function BoothGrid({
   clientSlug,
   inquiryPhone,
   bottleMinimum = 1,
+  vipFee = 50,
 }: {
   areas: Area[];
   booths: Booth[];
@@ -79,6 +80,7 @@ export default function BoothGrid({
   clientSlug?: string;
   inquiryPhone?: string;
   bottleMinimum?: number;
+  vipFee?: number;
 }) {
   const [phase, setPhase] = useState<Phase>({ kind: "browse" });
   const [localTaken, setLocalTaken] = useState<Set<string>>(
@@ -228,7 +230,7 @@ export default function BoothGrid({
           </div>
           <div className="text-left bg-surface-2 border border-border rounded-xl px-4 py-3 space-y-1">
             <p className="text-text-dim text-xs uppercase tracking-wider mb-2">Summary</p>
-            <p className="text-text-muted text-sm">{selectedBooth?.label} · ${BOOTH_FEE} reservation fee</p>
+            <p className="text-text-muted text-sm">{selectedBooth?.label} · {formatFee(vipFee)} reservation fee</p>
             <p className="text-text-muted text-sm">Includes {ENTRIES_INCLUDED} entries</p>
             <p className="text-text-muted text-sm">{bottleMinimum}-bottle minimum required</p>
           </div>
@@ -242,7 +244,7 @@ export default function BoothGrid({
         >
           {phase.kind === "paying"
             ? "Redirecting to payment…"
-            : `Continue to payment — $${BOOTH_FEE}`}
+            : `Continue to payment — ${formatFee(vipFee)}`}
         </button>
 
         <p className="text-text-dim text-xs text-center">
@@ -315,7 +317,7 @@ export default function BoothGrid({
                       Reserve
                     </p>
                     <p className="font-display text-base font-semibold text-text">
-                      {selectedBooth.label} · ${BOOTH_FEE} min
+                      {selectedBooth.label} · {formatFee(vipFee)} reservation fee
                     </p>
                   </div>
                   <button
@@ -415,7 +417,7 @@ export default function BoothGrid({
                   onClick={handleReserve}
                   className="w-full bg-plum hover:bg-plum-bright disabled:opacity-40 disabled:cursor-not-allowed text-text font-semibold py-4 rounded-2xl transition-colors shadow-[0_0_24px_rgba(176,31,144,0.35)]"
                 >
-                  {isSubmitting ? "Holding booth…" : `Reserve — $${BOOTH_FEE}`}
+                  {isSubmitting ? "Holding booth…" : `Reserve — ${formatFee(vipFee)}`}
                 </button>
               </div>
               );

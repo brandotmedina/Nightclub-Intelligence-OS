@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatFee } from "@/lib/format-fee";
 
 export default function HostedEventCTAs({
   eventId,
@@ -6,12 +7,14 @@ export default function HostedEventCTAs({
   vipEnabled,
   hostedUrl,
   bottleMinimum = 1,
+  vipFee = 50,
 }: {
   eventId: string;
   clientSlug: string;
   vipEnabled: boolean;
   hostedUrl: string | null;
   bottleMinimum?: number;
+  vipFee?: number;
 }) {
   if (!vipEnabled && !hostedUrl) return null;
 
@@ -39,7 +42,7 @@ export default function HostedEventCTAs({
             className="flex-1 flex flex-col items-center justify-center gap-1 bg-surface border border-gold/40 hover:border-gold/60 rounded-2xl py-4 px-3 transition-colors text-center"
           >
             <span className="text-sm font-medium text-gold leading-tight">
-              VIP Reservation · $50
+              VIP Reservation · {formatFee(vipFee)}
             </span>
             <span className="text-[12px] font-normal leading-tight text-gold/65">
               Includes 8 entries • {bottleMinimum}-bottle minimum

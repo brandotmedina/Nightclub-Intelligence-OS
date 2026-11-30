@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { formatFee } from "@/lib/format-fee";
 import TicketPurchaseForm from "./TicketPurchaseForm";
 
 export default function EventCTAs({
@@ -10,12 +11,14 @@ export default function EventCTAs({
   isFree,
   clientSlug,
   bottleMinimum = 1,
+  vipFee = 50,
 }: {
   eventId: string;
   price: number;
   isFree: boolean;
   clientSlug?: string;
   bottleMinimum?: number;
+  vipFee?: number;
 }) {
   const [ticketsOpen, setTicketsOpen] = useState(false);
 
@@ -43,7 +46,7 @@ export default function EventCTAs({
           className="flex-1 flex flex-col items-center justify-center gap-1 bg-surface border border-gold/40 hover:border-gold/60 rounded-2xl py-4 px-3 transition-colors text-center"
         >
           <span className="text-sm font-medium text-gold leading-tight">
-            VIP Reservation · $50
+            VIP Reservation · {formatFee(vipFee)}
           </span>
           <span className="text-[12px] font-normal leading-tight text-gold/65">
             Includes 8 entries • {bottleMinimum}-bottle minimum

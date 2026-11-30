@@ -19,7 +19,7 @@ export default async function EventDetailPage({
 
   const { data: event, error } = await supabase
     .from("events")
-    .select("id, name, event_date, price, flyer_url, dj_lineup, genre, vip_enabled")
+    .select("id, name, event_date, price, flyer_url, dj_lineup, genre, vip_enabled, vip_fee")
     .eq("client_id", clientId)
     .eq("id", id)
     .single();
@@ -106,6 +106,7 @@ export default async function EventDetailPage({
               eventId={event.id}
               price={event.price}
               isFree={isFree}
+              vipFee={event.vip_fee ?? 50}
             />
           ) : (
             // VIP-OFF: always-open ticket form (unchanged behaviour)
